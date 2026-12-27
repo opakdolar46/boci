@@ -13,8 +13,8 @@
       theme: {
         extend: {
           colors: {
-            brand: '#7C1D1D',
-            'brand-dark': '#4E1111',
+            brand: '#A51F2D',
+            'brand-dark': '#681620',
             gold: '#DDB95A',
             cream: '#F8F5EF',
             ink: '#25211F'
@@ -32,21 +32,14 @@
   </style>
 </head>
 <body class="bg-cream font-sans text-ink antialiased">
-  <header class="relative isolate overflow-hidden bg-gradient-to-br from-brand-dark via-brand to-[#963333] text-white">
-    <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 w-2/3 opacity-25">
-      <svg class="h-full w-full" viewBox="0 0 320 240" preserveAspectRatio="xMaxYMid slice">
-        <defs>
-          <pattern id="chiliBatika" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="rotate(16)">
-            <path d="M37 12c-7 4-10 12-7 20 2 6 8 8 12 4 5-4 7-11 5-17-1-4-4-7-9-7Zm-2 2c-1-5 3-8 8-9-1 4-4 7-8 8" fill="none" stroke="#F5E6B3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
-            <path d="M7 56c5-7 12-7 17 0-5 7-12 7-17 0Zm41 0c5-7 12-7 17 0-5 7-12 7-17 0Z" fill="none" stroke="#F5E6B3" stroke-width="1.2"/>
-            <circle cx="36" cy="56" r="2" fill="#F5E6B3"/>
-          </pattern>
-        </defs>
-        <rect width="320" height="240" fill="url(#chiliBatika)"/>
-      </svg>
+  <header class="relative isolate overflow-hidden bg-gradient-to-br from-brand-dark via-brand to-[#CA434B] text-white">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 w-3/5 overflow-hidden">
+      <div class="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-gold/18"></div>
+      <div class="absolute right-16 top-8 h-36 w-36 rotate-45 rounded-[2.5rem] bg-[#F4D89A]/16"></div>
+      <div class="absolute right-5 top-16 h-32 w-32 rounded-full bg-brand-dark/40"></div>
+      <div class="absolute -bottom-16 right-20 h-44 w-36 -rotate-[20deg] rounded-[3rem] bg-[#E98566]/25"></div>
+      <div class="absolute bottom-3 right-2 h-12 w-12 rounded-2xl bg-[#FFF2D6]/16"></div>
     </div>
-    <div aria-hidden="true" class="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border border-gold/20"></div>
-    <div aria-hidden="true" class="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-gold/10 blur-3xl"></div>
     <div class="relative z-10 mx-auto max-w-3xl px-4 pb-5 pt-7">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -467,7 +460,9 @@
         portion.textContent = `Porsi ${index + 1}`;
         const title = document.createElement('p');
         title.className = 'mt-0.5 text-sm font-bold';
-        title.textContent = `${dish.item.name} × ${dish.quantity}`;
+        title.textContent = dish.quantity > 1
+          ? `${dish.item.name} × ${dish.quantity}`
+          : dish.item.name;
         dishName.append(portion, title);
         const price = document.createElement('span');
         price.className = 'shrink-0 text-sm font-bold text-brand';
@@ -476,35 +471,36 @@
         card.appendChild(header);
 
         if (dish.item.spicy) {
-          const level = document.createElement('p');
-          level.className = dish.spiceLevel === 0
-            ? 'mt-2 inline-flex rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600'
-            : 'mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900';
-          level.textContent = dish.spiceLevel === 0
-            ? 'Level 0 · Tanpa tambahan'
-            : `Level ${dish.spiceLevel} · +${currencyFormat.format(getSpiceSurcharge(dish.spiceLevel))} per porsi`;
-          card.appendChild(level);
+          const levelRow = document.createElement('div');
+          levelRow.className = 'mt-2 flex items-center justify-between gap-3';
+          const level = document.createElement('span');
+          level.className = 'inline-flex shrink-0 rounded-full bg-brand px-2.5 py-1 text-[11px] font-bold text-white';
+          level.textContent = `Level ${dish.spiceLevel}`;
+          const levelPrice = document.createElement('span');
+          levelPrice.className = 'shrink-0 text-[11px] font-bold text-brand';
+          levelPrice.textContent = currencyFormat.format(getSpiceSurcharge(dish.spiceLevel) * dish.quantity);
+          levelRow.append(level, levelPrice);
+          card.appendChild(levelRow);
         }
 
         if (dish.toppings.length > 0) {
           const toppings = document.createElement('div');
-          toppings.className = 'mt-3 space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 p-2.5';
+          toppings.className = 'mt-3 space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3';
+          const toppingsTitle = document.createElement('p');
+          toppingsTitle.className = 'text-[10px] font-bold uppercase tracking-wide text-amber-900';
+          toppingsTitle.textContent = 'Topping';
+          toppings.appendChild(toppingsTitle);
           dish.toppings.forEach((topping) => {
             const row = document.createElement('div');
-            row.className = 'flex items-center justify-between gap-3 rounded-lg bg-white/80 px-2.5 py-2 text-xs';
-            const toppingDetails = document.createElement('div');
-            toppingDetails.className = 'flex min-w-0 items-center gap-2';
-            const toppingTag = document.createElement('span');
-            toppingTag.className = 'shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-brand';
-            toppingTag.textContent = 'Topping';
+            row.className = 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg bg-white/80 px-2.5 py-2 text-xs';
             const name = document.createElement('span');
-            name.className = 'font-semibold text-stone-700';
-            name.textContent = `+ ${topping.item.name.replace('Topping ', '')} × ${topping.quantity}`;
+            name.className = 'min-w-0 break-words font-semibold leading-snug text-stone-700';
+            const toppingName = topping.item.name.replace('Topping ', '').replace(/\s*\([^)]*\)$/, '');
+            name.textContent = `${toppingName}${topping.quantity > 1 ? ` × ${topping.quantity}` : ''}`;
             const toppingPrice = document.createElement('span');
-            toppingPrice.className = 'shrink-0 font-bold text-brand';
+            toppingPrice.className = 'shrink-0 whitespace-nowrap font-bold text-brand';
             toppingPrice.textContent = currencyFormat.format(topping.item.price * topping.quantity);
-            toppingDetails.append(toppingTag, name);
-            row.append(toppingDetails, toppingPrice);
+            row.append(name, toppingPrice);
             toppings.appendChild(row);
           });
           card.appendChild(toppings);
